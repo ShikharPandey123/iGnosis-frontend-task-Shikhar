@@ -1,104 +1,146 @@
-# React Coding Exercise — Listings Manager
+## 🎨 Implementation Notes
 
-Thank you for your interest in joining the **iGnosis Tech Engineering Team**.  
-This repository contains a coding exercise used in our recruitment process for frontend engineering roles.
+### Design Decisions
 
-Please complete the exercise below, upload your code to a **personal GitHub repository**, and share the link with us.  
+#### **Architecture & State Management**
+- **URL-driven state**: All filtering, search, sorting, and pagination state is managed via URL search parameters using React Router's `useSearchParams`. This provides:
+  - Shareable URLs with pre-applied filters
+  - Browser back/forward navigation support
+  - No need for external state management libraries
+  - Declarative, single source of truth
 
-⚠️ **Important:** Please **do not fork this repository**. Forks on GitHub are public and may expose your solution to other candidates.  
-Instead, download or clone the repo locally, then push your solution to a new repository in your own account.
+- **Custom hooks pattern**: Created `useProducts` and `useProductDetails` hooks to encapsulate data fetching logic, providing clean separation of concerns and reusability.
+
+#### **UI/UX Choices**
+- **Modern gradient design**: Used blue/indigo gradients throughout for a cohesive, contemporary look that stands out from standard e-commerce interfaces.
+
+- **Dynamic filters**: Instead of hardcoded category lists, the filter component fetches available categories from the API, ensuring filters stay in sync with actual data.
+
+- **Real product images**: Integrated Unsplash images for all products with fallback handling, making the interface more realistic and visually appealing.
+
+- **Button-style pagination**: Implemented a centered, button-based pagination showing all page numbers for easy navigation (better UX than prev/next only for smaller datasets).
+
+- **Clear filters button**: Added a "Clear Filters" button that only appears when filters are active, providing quick reset functionality.
+
+#### **Technical Stack**
+- **Tailwind CSS v4**: Used the latest Tailwind with `@import "tailwindcss"` syntax and new gradient utilities (`bg-linear-to-*`).
+
+- **Shadcn/ui components**: Leveraged pre-built accessible components (Button, Card, Badge, Select, Input) for rapid development while maintaining consistency.
+
+- **React Icons**: Switched to `react-icons/lu` (Lucide icons) for a comprehensive icon library with tree-shaking support.
+
+- **TypeScript**: Strong typing throughout for better IDE support and compile-time error catching.
+
+#### **MSW Integration**
+- **Server-side filtering and sorting**: Implemented proper filtering (by query and category) and sorting (by price/name, asc/desc) in MSW handlers to simulate real API behavior.
+
+- **Case-insensitive matching**: Category filters use normalized lowercase comparison for better UX.
+
+### Trade-offs
+
+#### **What I Prioritized**
+1. **Core functionality first**: Ensured all required features (list, details, search, filter, sort, pagination) work correctly.
+2. **Visual polish**: Spent time on gradients, spacing, and responsive design to demonstrate attention to UI detail.
+3. **Dynamic behavior**: Made filters data-driven rather than hardcoded to show thinking about real-world scenarios.
+
+#### **What I Simplified**
+1. **Test coverage**: Currently have basic test setup (one test for loading state). In a production app, I'd add:
+   - Tests for all filter combinations
+   - Tests for pagination edge cases
+   - Tests for error states
+   - Integration tests for user flows
+   - Accessibility tests with jest-axe
+
+2. **Debouncing**: Search triggers on every keystroke. Would add debouncing (300ms) to reduce API calls in production.
+
+3. **Loading skeletons**: Used simple spinners. Would implement skeleton screens matching the actual card layout for better perceived performance.
+
+4. **Error retry logic**: Error states show messages but don't have automatic retry or exponential backoff.
+
+5. **Product images**: Using external Unsplash URLs. In production, would use a CDN with optimized images and multiple sizes for responsive loading.
+
+### What I'd Do With More Time
+
+#### **Functionality Enhancements**
+- [ ] **Advanced filtering**: Add price range slider, stock status filter, multi-category selection
+- [ ] **Sorting enhancements**: Multiple sort criteria (e.g., sort by price then name)
+- [ ] **Favorites/Wishlist**: Local storage persistence for favorited products
+- [ ] **Cart functionality**: Basic add-to-cart with cart page and checkout flow
+- [ ] **Product comparison**: Compare multiple products side-by-side
+- [ ] **Search suggestions**: Autocomplete with debouncing and highlighting
+
+#### **Performance Optimizations**
+- [ ] **React Query/TanStack Query**: Replace custom hooks with React Query for caching, background refetching, and optimistic updates
+- [ ] **Virtual scrolling**: For very large product lists (react-window or tanstack-virtual)
+- [ ] **Image optimization**: Next.js Image component or similar with lazy loading, blur placeholders
+- [ ] **Code splitting**: Lazy load routes and heavy components
+- [ ] **Memoization**: Use `useMemo`/`useCallback` for expensive computations
+
+#### **Testing & Quality**
+- [ ] **Comprehensive test suite**: 
+  - Unit tests for all hooks, components, and utilities
+  - Integration tests for user flows (search → filter → view details)
+  - E2E tests with Playwright for critical paths
+  - Visual regression tests with Chromatic or Percy
+- [ ] **Accessibility audit**: Run automated tests with axe-core, manual keyboard navigation testing
+- [ ] **Performance monitoring**: Lighthouse CI, web vitals tracking
+- [ ] **Error boundaries**: Granular error handling with fallback UI
+
+#### **Developer Experience**
+- [ ] **Storybook**: Component library documentation with interactive examples
+- [ ] **ESLint/Prettier**: Stricter linting rules and consistent formatting
+- [ ] **Husky pre-commit hooks**: Run linting and tests before commits
+- [ ] **CI/CD pipeline**: GitHub Actions for testing, building, and deployment
+- [ ] **Design tokens**: Centralized theme configuration for colors, spacing, typography
+
+#### **User Experience**
+- [ ] **Keyboard shortcuts**: Quick search (cmd/ctrl+k), filter navigation
+- [ ] **Accessibility**: Full ARIA labels, focus management, screen reader testing
+- [ ] **Mobile optimization**: Touch-friendly controls, swipe gestures for pagination
+- [ ] **Animation**: Smooth transitions for filter changes, skeleton → content morphing
+- [ ] **Empty state actions**: Suggestions for alternative searches when no results
+- [ ] **Bulk actions**: Select multiple products for comparison or batch operations
+
+#### **Production Readiness**
+- [ ] **Real API integration**: Replace MSW with actual backend API
+- [ ] **Authentication**: User login, protected routes
+- [ ] **Error tracking**: Sentry or similar for production error monitoring
+- [ ] **Analytics**: Track user interactions, popular searches, conversion funnels
+- [ ] **Internationalization**: i18n support for multiple languages
+- [ ] **SEO**: Meta tags, structured data, server-side rendering for product pages
 
 ---
 
-## Prerequisites
+### ✅ Core Requirements (All Complete)
+- [x] **Paginated product list** with 10 items per page
+- [x] **Product details page** with full product information
+- [x] **Search by name** with real-time filtering
+- [x] **Category filter** (dynamically fetched from API)
+- [x] **Sorting** by price (asc/desc) and name (A-Z, Z-A)
+- [x] **Loading states** with spinners and visual feedback
+- [x] **Empty states** with helpful messages
+- [x] **Error states** with user-friendly error messages
+- [x] **Accessible controls** with semantic HTML and ARIA attributes
 
-- **Node.js v22.x** (repo ships with `.nvmrc`, run `nvm use`)  
-- **Yarn**
-
----
-
-## Getting Started
-
-~~~bash
-nvm use
-yarn install
-# one-time setup for MSW
-npx msw init public --save
-yarn dev
-~~~
-
-Open http://localhost:5173 in your browser.
-
-> Note: Navigating directly to `/products?...` in the address bar will return the SPA’s HTML.  
-> Use DevTools → Network → Fetch/XHR (or `fetch('/products')` in the console) to view the mocked JSON responses.
-
----
-
-## 📌 Coding Exercise
-
-You will build a small **Listings Manager** for products (think simple marketplace admin).  
-A minimal API is mocked using **MSW** so the app runs offline and tests are deterministic.
-
-The list and toolbar are intentionally unimplemented. Build the structure and styling you think is appropriate.
-
-When the starter runs, you’ll see placeholder notes on the Products and Details pages. Replace them as you implement the UI and data flow.
-
-
-### Timebox
-
-Please spend **no more than 3–4 hours** on this exercise.  
-Focus on the **core requirements first**. We are more interested in how you approach the problem than in feature completeness.  
-
-Completing all core requirements is considered a strong submission.
+### ✨ Extra Features Added
+- [x] **Clear filters button** for quick reset
+- [x] **Button-style pagination** showing all page numbers
+- [x] **Product images** with fallback handling
+- [x] **Gradient design system** for modern aesthetic
+- [x] **Responsive grid layout** (1-3 columns based on screen size)
+- [x] **Real-time filter reflection** (inputs show current values)
+- [x] **Stock status indicators** with visual icons
+- [x] **Price formatting** (cents to dollars conversion)
+- [x] **MSW server-side logic** for realistic filtering/sorting
 
 ---
 
-### 🎯 Core Requirements
-
-- **Product List**
-  - Display a **paginated list** of products.
-  - Each product shows: name, price, category, and stock status.
-  - Sorting (by price, name, etc.)
-- **Product Details**
-  - Allow users to view details of a product on a separate route (or modal).
-- **Search & Filter**
-  - Provide search by product name.
-  - Allow filtering by category.
-- **States**
-  - Handle loading, empty, and error states gracefully.
-- **Accessibility**
-  - Implement search, filter, and pagination controls with accessible markup (labels, roles, keyboard navigation).
-
-👉 The structure for the toolbar (search, filter, sort) is **intentionally not provided** — please design and implement this yourself (you may use component libraries).
+### TypeScript Best Practices
+- Strict type checking enabled
+- Interface definitions for all props
+- Type-safe API responses
+- No `any` types (except where absolutely necessary for library compatibility)
 
 ---
 
-## 🔗 API (Mocked with MSW)
-
-The mock server provides these endpoints:
-
-- `GET /products?query=&category=&page=1&limit=10`  
-- `GET /products/:id`  
-
-Seed data is in `src/mocks/data/products.json`.  
-You can adjust mock behavior in `src/mocks/handlers.ts`.
-
----
-
-## ✅ What We Evaluate
-
-- **Code quality & structure** — components, hooks, state management, TypeScript hygiene  
-- **UX & product thinking** — sensible defaults, empty/loading/error states, responsiveness, accessibility  
-- **UI skills** — how you design and implement the search/filter/sorting controls without a prebuilt scaffold  
-- **Testing** — provide at least a couple of meaningful tests that demonstrate your testing approach  
-- **Communication** — notes in your README about design decisions, trade-offs, and what you’d do with more time  
-
----
-
-## 📤 Submission Instructions
-
-1. Complete the exercise.  
-2. Push your solution to a **personal GitHub repo** (do not fork this one).  
-3. Share the repository link through the Google Form (please check your email)
-
----
+Made with ❤️ by Shikhar Pandey

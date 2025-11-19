@@ -15,10 +15,28 @@ export const handlers = [
     const page = Number(url.searchParams.get('page') || 1)
     const limit = Number(url.searchParams.get('limit') || 8)
     const query = url.searchParams.get('query')?.toLowerCase() || ''
-    const category = url.searchParams.get('category') || ''
+    const category = url.searchParams.get('category')?.toLowerCase() || ''
+    const sort = url.searchParams.get('sort') || ''
+    
     await delay(200)
+    
+    // Filter by query and category
     let list = products.filter(p => p.name.toLowerCase().includes(query))
-    if (category) list = list.filter(p => p.category === category)
+    if (category) {
+      list = list.filter(p => p.category.toLowerCase() === category)
+    }
+    
+    // Apply sorting
+    if (sort === 'price_asc') {
+      list.sort((a, b) => a.price - b.price)
+    } else if (sort === 'price_desc') {
+      list.sort((a, b) => b.price - a.price)
+    } else if (sort === 'name_asc') {
+      list.sort((a, b) => a.name.localeCompare(b.name))
+    } else if (sort === 'name_desc') {
+      list.sort((a, b) => b.name.localeCompare(a.name))
+    }
+    
     const body: ListResponse<Product> = { items: paginate(list, page, limit), page, limit, total: list.length }
     return HttpResponse.json(body)
   }),

@@ -5,6 +5,7 @@ export type Product = {
   category: string
   inStock: boolean
   description?: string
+  image?: string
 }
 export type ListResponse<T> = {
   items: T[]
