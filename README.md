@@ -86,6 +86,15 @@
 - [ ] **Performance monitoring**: Lighthouse CI, web vitals tracking
 - [ ] **Error boundaries**: Granular error handling with fallback UI
 
+**Overview:** Added unit tests with Vitest + React Testing Library and MSW to verify Products UI states: loading, empty, error, and successful list rendering. Tests live under test and are lightweight, focused checks that the UI reacts correctly to different API responses.
+
+Files added:
+
+ProductsPage.test.tsx: asserts initial loading UI.
+ProductsPage.empty.test.tsx: asserts empty-state UI when API returns no items.
+ProductsPage.error.test.tsx: asserts error UI when API returns 500.
+ProductsPage.list.test.tsx: asserts product list displays when API returns data.
+
 #### **Developer Experience**
 - [ ] **Storybook**: Component library documentation with interactive examples
 - [ ] **ESLint/Prettier**: Stricter linting rules and consistent formatting
